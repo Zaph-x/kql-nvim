@@ -1,0 +1,15 @@
+# Neovim swap/undo/backup
+*.swp
+*.swo
+*~
+*.un~
+
+# Tags
+tags
+tags.lock
+
+# macOS
+.DS_Store
+
+# Misc
+*.log
