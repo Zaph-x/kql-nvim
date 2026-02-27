@@ -40,7 +40,7 @@ syn match kqlTimeLiteral "\<ago\s*(\s*\d\+[dhms]\s*)"
 syn match kqlTimeLiteral "\<ago\s*(\s*\d\+\.\d*[dhms]\s*)"
 
 " --- Dynamic / JSON Literals ---
-syn match kqlDynamic "\<dynamic\s*(" contained=kqlString,kqlNumber,kqlBoolean
+syn match kqlDynamic "\<dynamic\s*(" contains=kqlString,kqlNumber,kqlBoolean
 
 " --- Boolean & Null ---
 syn keyword kqlBoolean true false
@@ -70,11 +70,23 @@ syn match kqlJoinKind "\<kind\s*=\s*\(inner\|leftouter\|rightouter\|fullouter\|l
 
 " --- Logical & Comparison Operators ---
 syn keyword kqlLogical and or not between
-syn keyword kqlLogical in !in in~ !in~ has !has has_cs !has_cs
-syn keyword kqlLogical contains !contains contains_cs !contains_cs
-syn keyword kqlLogical startswith !startswith startswith_cs !startswith_cs
-syn keyword kqlLogical endswith !endswith endswith_cs !endswith_cs
+syn keyword kqlLogical in has has_cs
+syn keyword kqlLogical startswith startswith_cs
+syn keyword kqlLogical endswith endswith_cs
 syn keyword kqlLogical matches regex has_any has_all
+syn match kqlLogical "\<contains\>"
+syn match kqlLogical "\<contains_cs\>"
+syn match kqlLogical "!in\>"
+syn match kqlLogical "\<in\~"
+syn match kqlLogical "!in\~"
+syn match kqlLogical "!has\>"
+syn match kqlLogical "!has_cs\>"
+syn match kqlLogical "!contains\>"
+syn match kqlLogical "!contains_cs\>"
+syn match kqlLogical "!startswith\>"
+syn match kqlLogical "!startswith_cs\>"
+syn match kqlLogical "!endswith\>"
+syn match kqlLogical "!endswith_cs\>"
 
 " --- Aggregation Functions ---
 syn keyword kqlAggFunction count countif dcount dcountif sum sumif avg avgif
@@ -177,8 +189,8 @@ syn match kqlPipe "|"
 syn match kqlOperator "=="
 syn match kqlOperator "!="
 syn match kqlOperator "<>"
-syn match kqlOperator "=~"
-syn match kqlOperator "!~"
+syn match kqlOperator "\V=~"
+syn match kqlOperator "\V!~"
 syn match kqlOperator ">="
 syn match kqlOperator "<="
 syn match kqlOperator ">"
@@ -192,6 +204,10 @@ syn match kqlOperator "\.\."
 
 " --- Column reference after dot (e.g., Properties.Message) ---
 syn match kqlDotAccess "\.\w\+"
+
+" --- Table name at start of query (capitalized identifier at line start or after let = ) ---
+syn match kqlTableName "^\s*\zs\u\w*" 
+syn match kqlTableName "\<let\s\+\w\+\s*=\s*\zs\u\w*"
 
 " --- Highlight linking ---
 hi def link kqlComment Comment
@@ -218,6 +234,7 @@ hi def link kqlPipe Operator
 hi def link kqlOperator Operator
 hi def link kqlDynamic Type
 hi def link kqlDotAccess Identifier
+hi def link kqlTableName Bold
 
 let b:current_syntax = "kql"
 
