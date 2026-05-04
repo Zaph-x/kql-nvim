@@ -13,3 +13,6 @@ tags.lock
 
 # Misc
 *.log
+*.kql
+*.csv
+*.json

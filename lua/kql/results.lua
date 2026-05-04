@@ -146,8 +146,8 @@ function M.show(col_names, rows)
     vim.api.nvim_buf_add_highlight(data_buf, -1, "Comment", #data_lines - 1, 0, -1)
   end
 
-  -- Open data split
-  vim.cmd("botright new")
+  -- Open data split (use split, not new, to avoid orphaned empty buffer in tabline)
+  vim.cmd("botright split")
   local data_win = vim.api.nvim_get_current_win()
   vim.api.nvim_win_set_buf(data_win, data_buf)
   vim.wo[data_win].wrap = false

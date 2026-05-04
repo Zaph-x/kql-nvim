@@ -167,7 +167,8 @@ end
 
 --- Execute a KQL query against the connected workspace
 ---@param args string Raw command arguments (may be empty)
-function M.run(args)
+---@param output_file string|nil Optional file path to save results as JSON
+function M.run(args, output_file)
   if not workspace.is_connected() then
     utils.error("Not connected to a workspace. Use :KqlConnect first.")
     return
@@ -247,7 +248,28 @@ function M.run(args)
       return
     end
 
-    results.show(col_names, rows)
+    if output_file then
+      -- Convert rows to array of objects keyed by column name
+      local json_rows = {}
+      for _, row in ipairs(rows) do
+        local obj = {}
+        for i, name in ipairs(col_names) do
+          obj[name] = row[i]
+        end
+        table.insert(json_rows, obj)
+      end
+      local json_str = vim.fn.json_encode(json_rows)
+      local out = io.open(output_file, "w")
+      if not out then
+        utils.error("Failed to write to " .. output_file)
+        return
+      end
+      out:write(json_str)
+      out:close()
+      utils.info(string.format("Saved %d rows to %s", #rows, output_file))
+    else
+      results.show(col_names, rows)
+    end
   end)
 end
 

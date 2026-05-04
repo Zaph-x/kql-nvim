@@ -233,10 +233,26 @@ function M.register()
 
   -- ── KqlRun ──
   vim.api.nvim_create_user_command("KqlRun", function(opts)
-    runner.run(opts.args)
+    local output_file = nil
+    local args = opts.args or ""
+    -- Check if args ends with a .json filename (with or without a leading query)
+    local query_part, file_part = args:match("^(.-)%s+(%S+%.json)%s*$")
+    if not file_part then
+      -- Handle bare filename with no preceding query: "~/ai.json" or "output.json"
+      file_part = args:match("^(%S+%.json)%s*$")
+      if file_part then
+        query_part = ""
+      end
+    end
+    if file_part then
+      output_file = vim.fn.expand(file_part)
+      args = query_part or ""
+    end
+    runner.run(args, output_file)
   end, {
     nargs = "*",
-    desc = "Run a KQL query against the connected workspace",
+    complete = "file",
+    desc = "Run a KQL query. Append a .json path to save results to file.",
     range = true,
   })
 end
